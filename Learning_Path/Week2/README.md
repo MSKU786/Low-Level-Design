@@ -14,7 +14,7 @@ npm install          # one-time: installs tsx + typescript + @types/node + vites
 npm start            # run the Day 6 capstone (Library Management System)
 npm test             # run the test suite (vitest)
 npm run typecheck    # strict type-check (tsc --noEmit)
-npm run dev -- Day2/Inhertiance_and_Composition/composition_fix.ts   # run any file
+npm run dev -- Day2/Inheritance_and_Composition/composition_fix.ts   # run any file
 ```
 
 - **Strict mode is on** (`tsconfig.json`), so the compiler flags many OOP smells
@@ -50,7 +50,7 @@ DayN/
 
 - **Complete, runnable programs** (`npm run dev -- <path>`):
   `Day6/Library_Management_System.ts` (the capstone, also `npm start`),
-  `Day2/.../inhertiance_explostion.ts`, `Day2/.../composition_fix.ts`,
+  `Day2/.../inheritance_explosion.ts`, `Day2/.../composition_fix.ts`,
   `Day2/Practice/HR_Management_System.ts`, `Day4/Abstraction/Plugin.ts`,
   `Day4/Challenge/Report_Generation_System.ts`,
   `Day7/phase3_online_examination_system.ts`.
