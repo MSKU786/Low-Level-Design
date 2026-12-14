@@ -1,20 +1,29 @@
 class User {
-  name: string;
-  age: number;
+  constructor(private readonly name: string, private readonly age: number) {}
 }
 
 class Group {
-  id: string;
-  name: string;
-  description: string;
-  user: User[];
-  expense: Expense[];
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly users: User[];
+  readonly expense:  Expense[];
+
+  constructor(name: string, desc: string, users: User[]) {
+    this.id = crypto.randomUUID();
+    this.name = name;
+    this.description = desc;
+    this.users = users;
+    this.expense = [];
+  }
 }
 
 class Expense {
-  id: string;
-  paidBy: User;
-  amount: number;
+  readonly id: string;
+  
+  constructor(private readonly paidBy: User, private readonly participants: User[], amount: number) {
+    this.id = crypto.randomUUID();
+  }
 }
 
 class UserRepo {
@@ -45,26 +54,10 @@ class Balance {
   getBalance() {}
 }
 
-class BalanceRepo {
-  // addCredit
-  private debit = new Map();
-  private credit = new Map();
+class BalanceSheet {
+  private map = new Map();
 
-  addCredit(paidBy, p, share) {
-    const creditMap = this.credit.get(p);
-    creditMap.set(paidBy, (creditMap.get(p) || 0) + share);
-  }
-
-  addDebit(paidBy, p, share) {
-    const debiitMap = this.debit.get(paidBy);
-    debiitMap.set(p, (debiitMap.get(p) || 0) + share);
-  }
-
-  fetchByUserId() {
-    // fetch list of from debit
-    // fetch list of credit
-    // merge them
-  }
+  
 }
 
 class ExpenseManager {
