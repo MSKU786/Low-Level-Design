@@ -1,5 +1,5 @@
 class User {
-  constructor(private readonly name: string, private readonly age: number) {}
+  constructor(readonly id: string, readonly name: string, private readonly age: number) {}
 }
 
 class Group {
@@ -16,12 +16,16 @@ class Group {
     this.users = users;
     this.expense = [];
   }
+
+  hasMember(userId: string) {
+    return this.users.some((u) => u.id === userId)
+  }
 }
 
 class Expense {
   readonly id: string;
   
-  constructor(private readonly paidBy: User, private readonly participants: User[], amount: number) {
+  constructor( readonly paidBy: string, readonly groupId: string,  readonly participants: User[], amount: number) {
     this.id = crypto.randomUUID();
   }
 }
@@ -32,13 +36,6 @@ class UserRepo {
   create() {}
 }
 
-class ExpenseRepo {
-  fetchById() {
-    return;
-  }
-
-  create(groupId, amount, description) {}
-}
 
 class GroupRepo {
   fetchById() {}
@@ -54,29 +51,56 @@ class Balance {
   getBalance() {}
 }
 
-class BalanceSheet {
-  private map = new Map();
 
-  
+class BalanceSheet {
+  private balances = new Map<string, Map<string, number>>();
+
+  private row(userId: string): Map<string, number> {
+    if (!this.balances.has(userId)) this.balances.set(userId, new Map());
+    return this.balances.get(userId)!;
+  }
+
+  record(creditor: string, debtor: string, amount: number): void {
+    const c = this.row(creditor);
+    const d = this.row(debtor);
+    c.set(debtor, (c.get(debtor) ?? 0) + amount);
+    d.set(creditor, (d.get(creditor) ?? 0) - amount);
+  }
+
+  balancesOf(userId: string): Map<string, number> {
+    return this.row(userId);
+  }
 }
 
 class ExpenseManager {
   userRepo = new UserRepo();
-  balanceRepo = new BalanceRepo();
-  expenseRepo = new ExpenseRepo();
+  balance = new BalanceSheet();
   groupRepo = new GroupRepo();
 
   constructor(private userId: string) {}
 
-  addExpense(groupId, amount, description) {
-    validateExpense(groupId, amount);
-    this.expenseRepo.create(groupId, amount, description);
-    const participants = this.groupRepo.getFriends(groupId);
+  addExpense(groupId, amount, description, participants) {
+
+    const group = this.groupRepo.getGroup(groupId);
+
+    validateExpense(group, amount);
+    
+    for (let id of [this.userId, ...participants]) {
+      if (group.hasMember(id)) {
+        throw new Error("Wrong group selected")
+      }
+    }
+    
+    const expense = new Expense(this.userId, group.id, participants, amount);
+    group.expense.push(expense);
+
     const share = amount / participants.length;
     for (const p of participants) {
       if (p === this.userId) continue;
-      this.updateBalance(this.userId, p, share); // p owes this.userId
+      this.balance.record(this.userId, p, share); // p owes this.userId
     }
+
+    return expense;
   }
 
   private updateBalance(this.userId, p, share) {
